@@ -1,0 +1,17 @@
+[
+  [
+    "Tester une leçon",
+    "cours exercice",
+    "Choisissez une leçon d’essai. Notez l’objectif, la consigne et le résultat attendu, puis rejouez le parcours avec un profil de test."
+  ],
+  [
+    "Comparer les versions",
+    "ancienne différence",
+    "Reproduisez la même tâche fictive avec un rôle équivalent dans chaque version. Distinguez un changement de libellé d’une fonction inaccessible."
+  ],
+  [
+    "Signaler un problème",
+    "erreur anomalie bug",
+    "Précisez la version, le navigateur, l’étape et le résultat observé. Transmettez au mainteneur une capture expurgée si nécessaire."
+  ]
+]
