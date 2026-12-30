@@ -1,7 +1,10 @@
-import streamlit as st
+import json
+import unicodedata
+from pathlib import Path
+
 import pandas as pd
 import plotly.express as px
-from pathlib import Path
+import streamlit as st
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
@@ -30,7 +33,7 @@ def _read_csv(path: Path, required: bool = False) -> pd.DataFrame:
             raise
         st.warning(f"CSV manquant : {path.name}")
         return pd.DataFrame()
-    except Exception as e:
+    except (OSError, ValueError, pd.errors.ParserError, pd.errors.EmptyDataError) as e:
         st.warning(f"Erreur de lecture CSV ({path.name}) : {e}")
         return pd.DataFrame()
 
@@ -75,7 +78,7 @@ def compute_metrics(datasets: dict[str, pd.DataFrame]) -> dict[str, float]:
 
 
 def _chart_moyenne_module(
-    scores: pd.DataFrame, modules: pd.DataFrame
+    scores: pd.DataFrame, modules: pd.DataFrame, *, key: str
 ) -> None:
     """Affiche le graphique Moyenne par module (factorise)."""
     if scores.empty or modules.empty:
@@ -97,12 +100,35 @@ def _chart_moyenne_module(
             title="Moyenne par module",
             labels={"score": "Moyenne /20", "title": "Module"},
         ),
+        key=key,
         use_container_width=True,
     )
     low = module_avg[module_avg["score"] < 14]
     if not low.empty:
         st.warning("Modules avec une moyenne inferieure a 14/20")
         st.dataframe(low)
+
+
+def guide() -> None:
+    def words(text):
+        text = unicodedata.normalize("NFKD", text.lower()).encode("ascii", "ignore").decode()
+        return {word.rstrip("s") for word in text.split() if len(word) > 2}
+
+    with st.expander("Aide · Kady"):
+        st.image(str(BASE_DIR / "portrait.svg"), width=72)
+        st.write("Je vous aide à tester un parcours pédagogique de la V2 et à signaler les écarts.")
+        answers = json.loads((BASE_DIR / "guide.json").read_text(encoding="utf-8"))
+        selected = st.selectbox("Questions fréquentes", ["Choisir"] + [a[0] for a in answers])
+        query = st.text_input("Votre question", max_chars=250, help="Évitez toute donnée personnelle.")
+        if query.strip():
+            scores = [len(words(query) & words(title + " " + keys)) for title, keys, _ in answers]
+            best = max(scores)
+            if best and scores.count(best) == 1:
+                st.info(answers[scores.index(best)][2])
+            else:
+                st.info("Précisez votre question ou effacez-la pour choisir un thème.")
+        elif selected != "Choisir":
+            st.info(next(a[2] for a in answers if a[0] == selected))
 
 
 def app() -> None:
@@ -112,6 +138,7 @@ def app() -> None:
     st.subheader("MVP cloud e-learning INFJ")
     st.caption("Donnees fictives uniquement - aucune donnee judiciaire reelle.")
 
+    guide()
     datasets = load_data()
     metrics = compute_metrics(datasets)
 
@@ -139,7 +166,7 @@ def app() -> None:
 
     with tab_overview:
         st.subheader("Vue generale")
-        _chart_moyenne_module(scores, modules)
+        _chart_moyenne_module(scores, modules, key="overview_modules")
         if not modules.empty:
             st.markdown("**Catalogue des modules**")
             st.dataframe(modules, use_container_width=True)
@@ -178,7 +205,7 @@ def app() -> None:
             else:
                 scores_filtered = scores
 
-            _chart_moyenne_module(scores_filtered, modules)
+            _chart_moyenne_module(scores_filtered, modules, key="filtered_modules")
 
             if not students.empty:
                 progression = (

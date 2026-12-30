@@ -1,5 +1,4 @@
 import streamlit as st
-
 from src.cs_learn.page import render_cs_learn
 from src.cs_research.page import render_cs_research
 from src.strategic_command_center.page import render_strategic_command_center

@@ -112,7 +112,7 @@ def main() -> None:
             if not path.exists():
                 path.mkdir(parents=True, exist_ok=True)
                 created_dirs.append(str(path.relative_to(ROOT)))
-        except Exception as _e:
+        except (OSError, ValueError) as _e:
             errors.append(f"{directory}: {_e}")
 
     for file in FILES:
@@ -124,7 +124,7 @@ def main() -> None:
                 continue
             path.write_text(content_for(path), encoding="utf-8")
             created_files.append(str(path.relative_to(ROOT)))
-        except Exception as _e:
+        except (OSError, ValueError) as _e:
             errors.append(f"{file}: {_e}")
 
     missing = [
