@@ -1,5 +1,6 @@
 """Run with the Streamlit application dependencies installed."""
 from pathlib import Path
+
 from streamlit.testing.v1 import AppTest
 
 app = Path(__file__).resolve().parents[1] / "cs_greffe_os/app.py"

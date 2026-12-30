@@ -1,5 +1,6 @@
 import streamlit as st
 
+
 def render_strategic_command_center():
     st.title("Strategic Command Center")
     st.caption("Pilotage du projet — Release 0.1")

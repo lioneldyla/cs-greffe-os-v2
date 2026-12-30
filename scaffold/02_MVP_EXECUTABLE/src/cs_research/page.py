@@ -1,5 +1,7 @@
 import streamlit as st
+
 from .search import search_corpus
+
 
 def render_cs_research():
     st.title("CS Research")

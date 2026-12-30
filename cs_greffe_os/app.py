@@ -1,10 +1,10 @@
 import json
 import unicodedata
+from pathlib import Path
 
-import streamlit as st
 import pandas as pd
 import plotly.express as px
-from pathlib import Path
+import streamlit as st
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
@@ -33,7 +33,7 @@ def _read_csv(path: Path, required: bool = False) -> pd.DataFrame:
             raise
         st.warning(f"CSV manquant : {path.name}")
         return pd.DataFrame()
-    except Exception as e:
+    except (OSError, ValueError, pd.errors.ParserError, pd.errors.EmptyDataError) as e:
         st.warning(f"Erreur de lecture CSV ({path.name}) : {e}")
         return pd.DataFrame()
 

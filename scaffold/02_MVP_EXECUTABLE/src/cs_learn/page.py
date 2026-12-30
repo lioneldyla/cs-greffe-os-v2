@@ -1,5 +1,7 @@
 import streamlit as st
+
 from .search import list_subjects, search_files
+
 
 def render_cs_learn():
     st.title("CS Learn")

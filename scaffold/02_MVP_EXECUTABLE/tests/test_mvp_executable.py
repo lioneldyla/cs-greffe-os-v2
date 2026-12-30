@@ -1,5 +1,6 @@
 from pathlib import Path
 
+
 def test_mvp_app_exists():
     assert Path("02_MVP_EXECUTABLE/app.py").exists()
 

@@ -1,5 +1,7 @@
 from pathlib import Path
+
 import pandas as pd
+
 
 def test_modules_csv_exists():
     path = Path("cs_greffe_os/data/modules.csv")
