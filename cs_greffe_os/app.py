@@ -114,7 +114,7 @@ def guide() -> None:
         text = unicodedata.normalize("NFKD", text.lower()).encode("ascii", "ignore").decode()
         return {word.rstrip("s") for word in text.split() if len(word) > 2}
 
-    with st.expander("Aide · Kady"):
+    with st.expander("Aide · Maitre TRé"):
         st.image(str(BASE_DIR / "portrait.svg"), width=72)
         st.write("Je vous aide à tester un parcours pédagogique de la V2 et à signaler les écarts.")
         answers = json.loads((BASE_DIR / "guide.json").read_text(encoding="utf-8"))
